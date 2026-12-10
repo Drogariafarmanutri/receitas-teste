@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Painel · Receitas de controlados (TESTE)</title>
+<style>
+:root{color-scheme:dark;--bg:#232a35;--card:#2d3542;--card2:#36404f;--tx:#eef1f5;--mu:#aab3c1;--bd:#455062;--ok:#43a047;--bad:#e5484d;--ver:#e0a000;--ac:#5b8def}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);padding:16px 20px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}.marca{font-size:11px;letter-spacing:.12em;color:var(--mu)}.marca b:first-child{color:#4caf50}.marca b:nth-child(2){color:var(--ac)}
+.sub{color:var(--mu);font-size:12px}
+.demo{background:#f0b429;color:#000;font-weight:bold;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:6px}
+button,select,input,textarea{font:inherit;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+button{cursor:pointer}button.pri{background:var(--ac);border:0;color:#fff;font-weight:600}button.okb{background:var(--ok);border:0;color:#fff;font-weight:600}
+label.campo{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{background:var(--card);border:2px solid var(--bd);border-left:6px solid #8a909b;border-radius:12px;padding:10px 14px;text-align:left}
+.k b{display:block;font-size:26px;line-height:1.1}.k span{font-size:12px;color:var(--mu)}.k.on{background:var(--card2);border-color:var(--ac)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.esq{flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.card h2{font-size:14px;margin:0 0 8px}
+.tw{overflow:auto;max-height:640px;border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--card2);font-weight:600;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--card2)}
+.tag{padding:2px 8px;border-radius:10px;font-weight:bold;font-size:11px;white-space:nowrap;color:#fff;display:inline-block}
+.t-ok{background:var(--ok)}.t-bad{background:var(--bad)}.t-ver{background:var(--ver);color:#000}.t-foto{border:1px solid var(--ac);color:#8fb3f5}.t-ana{background:#7d5fd0}
+aside{flex:1 1 360px;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:10px}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fotos a,.fotos div{height:190px;border-radius:10px;background:#1b2029;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mu);font-size:12px}
+.fotos img{width:100%;height:100%;object-fit:contain}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:12px}.cmp span{display:block;font-size:11px;color:var(--mu)}
+.msg{font-size:12px;background:var(--card2);border-radius:8px;padding:8px 10px;line-height:1.4}
+.barra{display:flex;gap:8px;align-items:center;font-size:12px;margin:3px 0}.barra i{display:block;height:12px;background:var(--bad);border-radius:3px}
+.login{max-width:360px;margin:60px auto;display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="sub">Carregando…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script>
+"use strict";
+let U = null, L = [], F = "pend", SEL = null;
+const app = $("#app");
+const hoje = new Date().toISOString().slice(0, 10);
+let DE = "2026-12-07", ATE = hoje, VEND = "", BUSCA = "";
+
+function grupo(r) { return r.status === "SEM FOTO" ? "foto" : r.pendente ? "pend" : r.status === "EM ANALISE" ? "ana" : "ok"; }
+
+function telaLogin(msg) {
+  app.innerHTML = `<form class="card login" id="fl"><div class="marca"><b>FARMA</b><b>NUTRI</b> · RECEITAS<span class="demo">TESTE</span></div>
+    <h1>Painel do gestor</h1>
+    <label class="campo">Código<input id="lc" autocomplete="username" required></label>
+    <label class="campo">Senha<input id="ls" type="password" autocomplete="current-password" required></label>
+    ${msg ? `<div style="color:var(--bad)">${esc(msg)}</div>` : ""}<button class="pri">Entrar</button></form>`;
+  $("#fl").onsubmit = async (e) => { e.preventDefault(); try { await entrar($("#lc").value, $("#ls").value); iniciar(); } catch (er) { telaLogin(er.message); } };
+}
+
+async function carregar() { L = await listar(DE, ATE); }
+
+function render() {
+  const base = L.filter(r => (!VEND || String(r.cod_vendedor) === VEND) &&
+    (!BUSCA || [r.coo, r.medicamentos, r.paciente, r.vendedor_nome].join(" ").toLowerCase().includes(BUSCA.toLowerCase())));
+  const n = { todos: base.length, foto: 0, pend: 0, ana: 0, ok: 0 };
+  base.forEach(r => n[grupo(r)]++);
+  const lista = F === "todos" ? base : base.filter(r => grupo(r) === F);
+  const erros = {};
+  base.filter(r => r.pendente && r.status !== "SEM FOTO").forEach(r => {
+    const fal = (r.regras || []).filter(x => !x.ok).map(x => x.nome);
+    (fal.length ? fal : [r.motivo || "Outro"]).forEach(k => erros[k] = (erros[k] || 0) + 1);
+  });
+  const maxE = Math.max(1, ...Object.values(erros));
+  const vend = [...new Map(L.map(r => [r.cod_vendedor, r.vendedor_nome])).entries()];
+  const K = [["todos", "Vendas no período", "#8a909b"], ["foto", "Aguardando foto", "#5b8def"], ["pend", "Pendentes", "#e5484d"], ["ana", "Em análise", "#7d5fd0"], ["ok", "Corretas / validadas", "#43a047"]];
+  app.innerHTML = `
+  <header><div><div class="marca"><b>FARMA</b><b>NUTRI</b> · PAINEL DE CONFERÊNCIA<span class="demo">TESTE</span></div>
+    <h1>Receitas de controlados e antibióticos</h1><div class="sub">Atualizado ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</div></div>
+    <div class="bar"><span class="sub">${esc(U.nome)} · ${U.codigo}</span><a href="index.html" class="sub" style="color:#8fb3f5">App</a><button id="bSair">Sair</button></div></header>
+  <div class="kpis">${K.map(([k, t, c]) => `<button class="k ${F === k ? "on" : ""}" data-f="${k}" style="border-left-color:${c}"><b>${n[k]}</b><span>${t}</span></button>`).join("")}</div>
+  <div class="bar">
+    <label class="campo">De<input type="date" id="fd" value="${DE}"></label>
+    <label class="campo">Até<input type="date" id="fa" value="${ATE}"></label>
+    <label class="campo">Vendedor<select id="fv"><option value="">Todos</option>${vend.map(([c, nm]) => `<option value="${c}" ${String(c) === VEND ? "selected" : ""}>${c} · ${esc(nm || "")}</option>`).join("")}</select></label>
+    <label class="campo" style="flex:1;min-width:220px">Pesquisar<input type="search" id="fb" value="${esc(BUSCA)}" placeholder="Cupom, paciente, medicamento ou vendedor"></label>
+    <button id="bExp">Exportar (CSV)</button><button id="bAt">Atualizar</button></div>
+  <div class="grid"><div class="esq">
+    ${Object.keys(erros).length ? `<div class="card"><h2>Pendências por regra</h2>${Object.entries(erros).sort((a, b) => b[1] - a[1]).map(([k, q]) => `<div class="barra"><span style="width:240px">${esc(k)}</span><div style="flex:1;background:var(--bd);border-radius:3px"><i style="width:${q / maxE * 100}%"></i></div><span style="width:30px;text-align:right">${q}</span></div>`).join("")}</div>` : ""}
+    <div class="card"><h2>Vendas <span class="sub">${lista.length}</span></h2><div class="tw"><table>
+      <thead><tr><th>Data</th><th>Cupom</th><th>Vendedor</th><th>Medicamentos</th><th>Paciente</th><th>Status</th><th>Motivo</th><th>Dias</th></tr></thead>
+      <tbody>${lista.map(r => `<tr data-c="${esc(r.chave)}" class="${SEL === r.chave ? "sel" : ""}"><td>${dataBR(r.data)}</td><td>${r.coo}</td><td>${esc(r.vendedor_nome || r.cod_vendedor)}</td><td>${esc(r.medicamentos || "")}</td><td>${esc(r.paciente || "")}</td>
+        <td><span class="tag t-${corStatus(r.status)}">${rotuloStatus(r.status)}</span>${r.situacao === "REVISAO" ? ' <span class="tag t-ana">revisão</span>' : ""}</td><td>${esc(r.situacao === "VALIDADO" ? "Validado pelo gestor" : (r.motivo || ""))}</td><td>${r.pendente ? r.dias : "–"}</td></tr>`).join("") || `<tr><td colspan="8" class="sub">Nada neste filtro.</td></tr>`}</tbody></table></div></div>
+  </div><aside id="det"><div class="sub">Clique numa venda para ver as fotos e a conferência.</div></aside></div>`;
+  $("#bSair").onclick = sair;
+  app.querySelectorAll(".k").forEach(b => b.onclick = () => { F = b.dataset.f; render(); });
+  $("#fd").onchange = async (e) => { DE = e.target.value; await carregar(); render(); };
+  $("#fa").onchange = async (e) => { ATE = e.target.value; await carregar(); render(); };
+  $("#fv").onchange = (e) => { VEND = e.target.value; render(); };
+  $("#fb").oninput = (e) => { BUSCA = e.target.value; clearTimeout(window._b); window._b = setTimeout(() => { render(); $("#fb").focus(); }, 400); };
+  $("#bAt").onclick = async () => { await carregar(); render(); };
+  $("#bExp").onclick = () => exportar(lista);
+  app.querySelectorAll("tbody tr[data-c]").forEach(tr => tr.onclick = () => { SEL = tr.dataset.c; app.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel")); tr.classList.add("sel"); mostrar(SEL); });
+  if (SEL) mostrar(SEL);
+}
+
+async function mostrar(chave) {
+  const det = $("#det"); det.innerHTML = `<div class="sub">Carregando…</div>`;
+  let d; try { d = await detalhe(chave); } catch (e) { det.innerHTML = `<div class="sub">${esc(e.message)}</div>`; return; }
+  const v = d.venda, it = d.itens || [], fotos = {};
+  for (const f of d.fotos || []) fotos[f.lado] = await linkFoto(f.caminho);
+  const lido = (d.analise && d.analise.lido) || {};
+  det.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:15px;margin:0">Cupom ${v.coo}</h2><span class="tag t-${corStatus(v.status)}">${rotuloStatus(v.status)}</span></div>
+    <div class="fotos">${["FRENTE", "VERSO"].map(l => fotos[l] ? `<a href="${fotos[l]}" target="_blank" rel="noopener"><img src="${fotos[l]}" alt="${l}"></a>` : `<div>${l === "FRENTE" ? "Frente" : "Verso"}: sem foto</div>`).join("")}</div>
+    ${it.map(i => `<div class="cmp">
+      <div><span>Lançado no SNGPC</span>${esc(i.produto)} · ${i.qtde} un. · lote ${esc(i.lote || "—")}<br>${esc(TIPOS[i.tipo_receituario] || "—")} nº ${esc(i.notificacao || "—")}<br>${esc(i.prescritor || "")} – ${esc(i.prescritor_conselho || "")} ${esc(i.prescritor_registro || "")}/${esc(i.prescritor_uf || "")}<br>Paciente: ${esc(i.paciente || "—")} · Prescrição: ${dataBR(i.data_prescricao)}</div>
+      <div><span>Lido na receita (IA)</span>${lido && Object.keys(lido).length ? esc(JSON.stringify(lido)).slice(0, 400) : "—"}</div></div>`).join("")}
+    <div class="cmp"><div><span>Comprador</span>${esc(v.comprador_nome || "—")} · doc. ${esc(v.comprador_num_doc || "—")}</div><div><span>Vendedor</span>${esc(v.vendedor_nome || v.cod_vendedor)}</div></div>
+    ${v.situacao === "VALIDADO" ? `<div class="msg">Validado pelo gestor.</div>` : v.motivo ? `<div class="msg"><b>Mensagem ao vendedor:</b> ${esc(v.motivo)}${v.como_corrigir ? "<br><b>Como corrigir:</b> " + esc(v.como_corrigir) : ""}</div>` : ""}
+    ${v.situacao === "REVISAO" ? `<div class="msg" style="border:1px solid var(--ac)"><b>Revisão pedida:</b> ${esc(v.obs || "")}</div>` : ""}
+    <div class="sub">Histórico: ${(d.historico || []).slice(0, 6).map(h => `${new Date(h.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} ${esc(h.campo)}${h.valor_depois ? " → " + esc(String(h.valor_depois).slice(0, 40)) : ""}`).join(" · ") || "—"}</div>
+    <label class="campo">Motivo / observação<textarea id="mot" rows="2"></textarea></label>
+    <div class="bar"><button class="okb" id="gV">Validar como correto</button><button id="gP">Manter pendente</button><button id="gR">Reanalisar</button></div>`;
+  const ac = async (fn) => { try { await fn(); await carregar(); render(); } catch (e) { alertaErro(e); } };
+  $("#gV").onclick = () => ac(() => editar(chave, { p_status: "CORRETO", p_situacao: "VALIDADO", p_motivo: $("#mot").value || "Validado pelo gestor" }));
+  $("#gP").onclick = () => ac(() => editar(chave, { p_status: "", p_situacao: "PENDENTE", p_motivo: $("#mot").value || "Mantido pendente pelo gestor" }));
+  $("#gR").onclick = () => ac(() => reanalisar(chave));
+}
+function alertaErro(e) { const d = $("#det"); d.insertAdjacentHTML("afterbegin", `<div class="msg" style="color:var(--bad)">${esc(e.message || e)}</div>`); }
+
+function exportar(lista) {
+  const col = ["data", "coo", "cod_vendedor", "vendedor_nome", "medicamentos", "paciente", "status", "motivo", "dias", "situacao"];
+  const csv = [col.join(";")].concat(lista.map(r => col.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(";"))).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
+  a.download = `receitas_${DE}_${ATE}.csv`; a.click();
+}
+
+async function iniciar() {
+  if (!CFG.SUPABASE_ANON_KEY || CFG.SUPABASE_ANON_KEY.startsWith("COLE_")) { app.innerHTML = `<div class="card">Falta a chave publishable no config.js.</div>`; return; }
+  try { U = await usuarioAtual(); } catch (e) { U = null; }
+  if (!U) return telaLogin();
+  if (!U.gestor) { app.innerHTML = `<div class="card login">Este painel é só para gestores. <a href="index.html" style="color:#8fb3f5">Abrir o app</a></div>`; return; }
+  await carregar(); render();
+  setInterval(async () => { await carregar(); render(); }, 5 * 60 * 1000);
+}
+iniciar();
+</script>
+</body>
+</html>
