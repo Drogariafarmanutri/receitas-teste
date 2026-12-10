@@ -49,6 +49,12 @@ label{font-size:13px;color:var(--mu);font-weight:600;display:flex;flex-direction
 .regras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;font-size:13px}
 .regra{display:flex;gap:6px;align-items:flex-start}
 .r-ok{color:#2a5a32}.r-bad{color:var(--bad);font-weight:700;grid-column:1/-1}
+.erro-it{background:#fff;border:2px solid var(--bad);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.erro-it.ver{border-color:#e0a000}
+.erro-it .tt{font-weight:800;font-size:15px;color:var(--bad);display:flex;gap:6px;align-items:center}.erro-it.ver .tt{color:var(--ver)}
+.lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lado div{background:var(--fundo);border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.25;word-break:break-word}
+.lado span{display:block;font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
 .vazio-msg{text-align:center;color:var(--mu);padding:30px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141414;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw}
 </style>
@@ -142,7 +148,8 @@ async function telaVenda(chave) {
   const urls = {};
   for (const l of ["FRENTE", "VERSO"]) if (foto[l]) urls[l] = await linkFoto(foto[l].caminho);
   const regras = (v.regras || []);
-  const falhas = regras.filter(r => !r.ok), oks = regras.filter(r => r.ok);
+  const falhas = regras.filter(r => !r.ok).sort((a, b) => (a.resultado === "VERIFICAR") - (b.resultado === "VERIFICAR")), oks = regras.filter(r => r.ok);
+  const lido = (d.analise && d.analise.lido) || {};
   const podeFoto = !U.gestor || U.codigo === v.cod_vendedor;
   tela.innerHTML = `
     <div class="card ${v.pendente ? "erro" : ""}" style="gap:6px">
@@ -151,6 +158,7 @@ async function telaVenda(chave) {
       ${v.como_corrigir && v.pendente ? `<div style="font-size:14px;line-height:1.3;color:#0E70AA"><b>Como corrigir:</b> ${esc(v.como_corrigir)}</div>` : ""}
       ${v.situacao === "REVISAO" ? `<div class="aviso">Revisão pedida ao gestor${v.obs ? ": " + esc(v.obs) : ""}.</div>` : ""}
     </div>
+    ${falhas.length ? `<div class="secao">O que precisa corrigir</div>${falhas.map(r => cartaoErro(r, v, it, lido)).join("")}` : ""}
     <div class="card" style="gap:6px">
       ${it.map(i => `<div><div class="titulo">${esc(i.produto)} · ${i.qtde} un.${i.lote ? " · lote " + esc(i.lote) : ""}</div>
         <div class="sub">Paciente: ${esc(i.paciente || "—")} · ${esc(i.prescritor || "")} – ${esc(i.prescritor_conselho || "")} ${esc(i.prescritor_registro || "")}/${esc(i.prescritor_uf || "")}</div>
@@ -165,12 +173,33 @@ async function telaVenda(chave) {
       : (podeFoto ? `<button class="quadro vazio" data-lado="${l}">${SVG_CAM}Fotografar ${l === "FRENTE" ? "frente" : "verso"}<span class="sub" style="font-weight:500">${l === "FRENTE" ? "Receita inteira, sem reflexo" : "Carimbo: medicamento, lote, qtde, data, assinatura"}</span></button>`
         : `<div class="quadro vazio" style="cursor:default">Sem foto</div>`)}
     </div>`).join("")}</div>
-    ${regras.length ? `<div class="card"><div class="titulo">Itens conferidos</div><div class="regras">
-      ${falhas.map(r => `<div class="regra r-bad">✕ ${esc(r.nome)}${r.mensagem ? ": " + esc(r.mensagem) : ""}</div>`).join("")}
-      ${oks.map(r => `<div class="regra r-ok">✓ ${esc(r.nome)}</div>`).join("")}</div></div>` : ""}
+    ${oks.length ? `<details class="card"><summary style="font-weight:700;cursor:pointer">${oks.length} de ${regras.length} itens conferidos estão certos</summary>
+      <div class="regras" style="margin-top:6px">${oks.map(r => `<div class="regra r-ok">✓ ${esc(r.nome)}</div>`).join("")}</div></details>` : ""}
     <div id="acoes" style="display:flex;flex-direction:column;gap:8px"></div>`;
   tela.querySelectorAll("[data-lado]").forEach(b => b.onclick = () => escolherFoto(chave, b.dataset.lado));
   acoes(v);
+}
+
+// Cartão de um erro: "No sistema" × "Na receita" quando o critério compara dois valores
+function cartaoErro(r, v, it, L) {
+  const i0 = it[0] || {}, vs = L.verso_carimbo || {};
+  const pares = {
+    1: [i0.paciente, L.paciente],
+    2: [TIPOS[i0.tipo_receituario] || i0.tipo_receituario, L.tipo_receita],
+    4: [dataBR(i0.data_prescricao), L.data_emissao ? dataBR(L.data_emissao) : ""],
+    7: [`${i0.prescritor || ""} · ${i0.prescritor_conselho || ""} ${i0.prescritor_registro || ""}/${i0.prescritor_uf || ""}`,
+        `${L.prescritor || ""} · ${L.conselho || ""} ${L.registro_conselho || ""}/${L.uf_conselho || ""}`],
+    8: [it.map(i => i.notificacao).filter(Boolean).join(" / "), L.numero_notificacao],
+    10: [`${v.comprador_nome || "—"} · doc. ${v.comprador_num_doc || "—"}`, `${L.comprador_nome || "—"} · doc. ${L.comprador_documento || "—"}`],
+    11: [it.map(i => `lote ${i.lote || "—"} · ${i.qtde} un.`).join(" / "), vs.presente === false ? "sem carimbo" : `lote ${vs.lote || "—"} · ${vs.quantidade || "—"}`],
+  }[r.numero];
+  const ver = r.resultado === "VERIFICAR";
+  return `<div class="erro-it ${ver ? "ver" : ""}">
+    <div class="tt">${ver ? "?" : "✕"} ${esc(r.nome)}</div>
+    ${pares ? `<div class="lado"><div><span>No sistema</span>${esc(pares[0] || "—")}</div><div><span>Na receita</span>${esc(pares[1] || "—")}</div></div>` : ""}
+    ${r.mensagem ? `<div class="sub">${esc(r.mensagem)}</div>` : ""}
+    ${ver ? `<div class="sub" style="color:#7a5600">A farmacêutica vai conferir este item.</div>` : ""}
+  </div>`;
 }
 
 function acoes(v) {
