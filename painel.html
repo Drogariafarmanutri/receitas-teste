@@ -23,7 +23,7 @@ label.campo{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(
 .k b{display:block;font-size:26px;line-height:1.1}.k span{font-size:12px;color:var(--mu)}.k.on{background:var(--card2);border-color:var(--ac)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 .grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
-.esq{flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.esq{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
 .card h2{font-size:14px;margin:0 0 8px}
 .tw{overflow:auto;max-height:640px;border:1px solid var(--bd);border-radius:10px}
@@ -33,7 +33,29 @@ th{position:sticky;top:0;background:var(--card2);font-weight:600;white-space:now
 tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:var(--card2)}
 .tag{padding:2px 8px;border-radius:10px;font-weight:bold;font-size:11px;white-space:nowrap;color:#fff;display:inline-block}
 .t-ok{background:var(--ok)}.t-bad{background:var(--bad)}.t-ver{background:var(--ver);color:#000}.t-foto{border:1px solid var(--ac);color:#8fb3f5}.t-ana{background:#7d5fd0}
-aside{flex:1 1 360px;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:10px}
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px 12px}
+.gaveta{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:min(1280px,100%);padding:18px;display:flex;flex-direction:column;gap:14px}
+.gcab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.gcab h2{margin:0;font-size:18px}
+.gcorpo{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.gfotos{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.gfotos .ft{background:#1b2029;border-radius:10px;overflow:hidden;position:relative}
+.gfotos .ft img{width:100%;max-height:560px;object-fit:contain;display:block;cursor:zoom-in}
+.gfotos .ft .rot{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:8px;font-size:12px}
+.gfotos .vaz{height:220px;display:flex;align-items:center;justify-content:center;color:var(--mu)}
+.gdados{flex:1.4 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.resumo{border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45}
+.resumo.bad{background:rgba(229,72,77,.15);border:1px solid var(--bad)}.resumo.ver{background:rgba(224,160,0,.15);border:1px solid var(--ver)}.resumo.ok{background:rgba(67,160,71,.15);border:1px solid var(--ok)}.resumo.neu{background:var(--card2)}
+.cmpt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.cmpt th,.cmpt td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top;text-align:left}
+.cmpt thead th{background:var(--card2);font-size:12px;color:var(--mu);position:static}
+.cmpt tbody th{color:var(--tx);font-weight:600;width:22%}
+.cmpt tr.r-bad td,.cmpt tr.r-bad th{background:rgba(229,72,77,.13)}.cmpt tr.r-ver td,.cmpt tr.r-ver th{background:rgba(224,160,0,.12)}
+.cmpt .st{width:28px;text-align:center;font-weight:800;font-size:15px}
+.cmpt .st.bad{color:var(--bad)}.cmpt .st.ver{color:var(--ver)}.cmpt .st.ok{color:var(--ok)}
+.cmpt td.ia{color:#fff}
+.crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:12px}
+@media(max-width:700px){.crit{grid-template-columns:1fr}}
 .fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fotos a,.fotos div{height:190px;border-radius:10px;background:#1b2029;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mu);font-size:12px}
 .fotos img{width:100%;height:100%;object-fit:contain}
@@ -99,7 +121,7 @@ function render() {
       <thead><tr><th>Data</th><th>Cupom</th><th>Vendedor</th><th>Medicamentos</th><th>Paciente</th><th>Status</th><th>Motivo</th><th>Dias</th></tr></thead>
       <tbody>${lista.map(r => `<tr data-c="${esc(r.chave)}" class="${SEL === r.chave ? "sel" : ""}"><td>${dataBR(r.data)}</td><td>${r.coo}</td><td>${esc(r.vendedor_nome || r.cod_vendedor)}</td><td>${esc(r.medicamentos || "")}</td><td>${esc(r.paciente || "")}</td>
         <td><span class="tag t-${corStatus(r.status)}">${rotuloStatus(r.status)}</span>${r.situacao === "REVISAO" ? ' <span class="tag t-ana">revisão</span>' : ""}</td><td>${esc(r.situacao === "VALIDADO" ? "Validado pelo gestor" : (r.motivo || ""))}</td><td>${r.pendente ? r.dias : "–"}</td></tr>`).join("") || `<tr><td colspan="8" class="sub">Nada neste filtro.</td></tr>`}</tbody></table></div></div>
-  </div><aside id="det"><div class="sub">Clique numa venda para ver as fotos e a conferência.</div></aside></div>`;
+  </div></div><div class="fundo" id="fundo" hidden><div class="gaveta" id="det"></div></div>`;
   $("#bSair").onclick = sair;
   app.querySelectorAll(".k").forEach(b => b.onclick = () => { F = b.dataset.f; render(); });
   $("#fd").onchange = async (e) => { DE = e.target.value; await carregar(); render(); };
@@ -109,30 +131,79 @@ function render() {
   $("#bAt").onclick = async () => { await carregar(); render(); };
   $("#bExp").onclick = () => exportar(lista);
   app.querySelectorAll("tbody tr[data-c]").forEach(tr => tr.onclick = () => { SEL = tr.dataset.c; app.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel")); tr.classList.add("sel"); mostrar(SEL); });
-  if (SEL) mostrar(SEL);
+  $("#fundo").onclick = (e) => { if (e.target.id === "fundo") fechar(); };
 }
 
+function fechar() { $("#fundo").hidden = true; SEL = null; app.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel")); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#fundo") && !$("#fundo").hidden) fechar(); });
+
 async function mostrar(chave) {
+  $("#fundo").hidden = false;
   const det = $("#det"); det.innerHTML = `<div class="sub">Carregando…</div>`;
   let d; try { d = await detalhe(chave); } catch (e) { det.innerHTML = `<div class="sub">${esc(e.message)}</div>`; return; }
   const v = d.venda, it = d.itens || [], fotos = {};
   for (const f of d.fotos || []) fotos[f.lado] = await linkFoto(f.caminho);
   const lido = (d.analise && d.analise.lido) || {};
-  det.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:15px;margin:0">Cupom ${v.coo}</h2><span class="tag t-${corStatus(v.status)}">${rotuloStatus(v.status)}</span></div>
-    <div class="fotos">${["FRENTE", "VERSO"].map(l => fotos[l] ? `<a href="${fotos[l]}" target="_blank" rel="noopener"><img src="${fotos[l]}" alt="${l}"></a>` : `<div>${l === "FRENTE" ? "Frente" : "Verso"}: sem foto</div>`).join("")}</div>
-    ${it.map(i => `<div class="cmp">
-      <div><span>Lançado no SNGPC</span>${esc(i.produto)} · ${i.qtde} un. · lote ${esc(i.lote || "—")}<br>${esc(TIPOS[i.tipo_receituario] || "—")} nº ${esc(i.notificacao || "—")}<br>${esc(i.prescritor || "")} – ${esc(i.prescritor_conselho || "")} ${esc(i.prescritor_registro || "")}/${esc(i.prescritor_uf || "")}<br>Paciente: ${esc(i.paciente || "—")} · Prescrição: ${dataBR(i.data_prescricao)}</div>
-      <div><span>Lido na receita (IA)</span>${lido && Object.keys(lido).length ? esc(JSON.stringify(lido)).slice(0, 400) : "—"}</div></div>`).join("")}
-    <div class="cmp"><div><span>Comprador</span>${esc(v.comprador_nome || "—")} · doc. ${esc(v.comprador_num_doc || "—")}</div><div><span>Vendedor</span>${esc(v.vendedor_nome || v.cod_vendedor)}</div></div>
-    ${v.situacao === "VALIDADO" ? `<div class="msg">Validado pelo gestor.</div>` : v.motivo ? `<div class="msg"><b>Mensagem ao vendedor:</b> ${esc(v.motivo)}${v.como_corrigir ? "<br><b>Como corrigir:</b> " + esc(v.como_corrigir) : ""}</div>` : ""}
-    ${v.situacao === "REVISAO" ? `<div class="msg" style="border:1px solid var(--ac)"><b>Revisão pedida:</b> ${esc(v.obs || "")}</div>` : ""}
-    <div class="sub">Histórico: ${(d.historico || []).slice(0, 6).map(h => `${new Date(h.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} ${esc(h.campo)}${h.valor_depois ? " → " + esc(String(h.valor_depois).slice(0, 40)) : ""}`).join(" · ") || "—"}</div>
-    <label class="campo">Motivo / observação<textarea id="mot" rows="2"></textarea></label>
-    <div class="bar"><button class="okb" id="gV">Validar como correto</button><button id="gP">Manter pendente</button><button id="gR">Reanalisar</button></div>`;
-  const ac = async (fn) => { try { await fn(); await carregar(); render(); } catch (e) { alertaErro(e); } };
+  const cls = v.status === "INCORRETO" ? "bad" : v.status === "VERIFICAR" ? "ver" : v.status === "CORRETO" ? "ok" : "neu";
+  det.innerHTML = `
+    <div class="gcab"><div><h2>Cupom ${v.coo} <span class="tag t-${corStatus(v.status)}" style="vertical-align:middle">${rotuloStatus(v.status)}</span></h2>
+      <div class="sub">${dataBR(v.data)} ${horaBR(v.data_hora)} · Vendedor: ${esc(v.vendedor_nome || v.cod_vendedor)}${d.analise ? " · lido em " + new Date(d.analise.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " (" + esc(d.analise.modelo || "IA") + ")" : ""}</div></div>
+      <button id="gX" aria-label="Fechar">Fechar ✕</button></div>
+    <div class="gcorpo">
+      <div class="gfotos">${["FRENTE", "VERSO"].map(l => fotos[l]
+        ? `<div class="ft"><a href="${fotos[l]}" target="_blank" rel="noopener"><img src="${fotos[l]}" alt="Foto ${l.toLowerCase()} da receita"></a><span class="rot">${l === "FRENTE" ? "Frente" : "Verso"} · clique para ampliar</span></div>`
+        : `<div class="ft vaz">${l === "FRENTE" ? "Frente" : "Verso"}: sem foto</div>`).join("")}</div>
+      <div class="gdados">
+        <div class="resumo ${cls}">${v.situacao === "VALIDADO" ? "<b>Validado pelo gestor.</b>" : `<b>${esc(v.motivo || "")}</b>${v.como_corrigir ? `<div style="margin-top:4px"><b>Como corrigir:</b> ${esc(v.como_corrigir)}</div>` : ""}`}</div>
+        ${v.situacao === "REVISAO" ? `<div class="resumo ver"><b>Revisão pedida pelo vendedor:</b> ${esc(v.obs || "")}</div>` : ""}
+        ${tabelaComparacao(v, it, lido, v.regras || [])}
+        ${regrasHtml(v.regras || [])}
+        <div class="sub">Histórico: ${(d.historico || []).slice(0, 6).map(h => `${new Date(h.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} ${esc(h.campo)}${h.valor_depois ? " → " + esc(String(h.valor_depois).slice(0, 40)) : ""}`).join(" · ") || "—"}</div>
+        <label class="campo">Motivo / observação do gestor<textarea id="mot" rows="2"></textarea></label>
+        <div class="bar"><button class="okb" id="gV">Validar como correto</button><button id="gP">Manter pendente</button><button id="gR">Reanalisar</button></div>
+      </div></div>`;
+  $("#gX").onclick = fechar;
+  const ac = async (fn) => { try { await fn(); await carregar(); render(); mostrar(chave); } catch (e) { alertaErro(e); } };
   $("#gV").onclick = () => ac(() => editar(chave, { p_status: "CORRETO", p_situacao: "VALIDADO", p_motivo: $("#mot").value || "Validado pelo gestor" }));
   $("#gP").onclick = () => ac(() => editar(chave, { p_status: "", p_situacao: "PENDENTE", p_motivo: $("#mot").value || "Mantido pendente pelo gestor" }));
   $("#gR").onclick = () => ac(() => reanalisar(chave));
+}
+function sim(b) { return b === true ? "sim" : b === false ? "NÃO" : "—"; }
+function tabelaComparacao(v, it, lido, regras) {
+  const L = lido || {}, vs = L.verso_carimbo || {}, i0 = it[0] || {};
+  const temLido = Object.keys(L).length > 0;
+  const R = {}; (regras || []).forEach(r => { R[r.numero] = r; });
+  const st = (n) => { const r = n && R[n]; if (!r) return ["", ""]; return r.resultado === "INCORRETO" ? ["r-bad", '<span class="st bad">✕</span>'] : r.resultado === "VERIFICAR" ? ["r-ver", '<span class="st ver">?</span>'] : ["", '<span class="st ok">✓</span>']; };
+  const lin = (rot, n, lanc, li) => { const [c, m] = st(n); return `<tr class="${c}"><td class="st">${m}</td><th scope="row">${rot}</th><td>${lanc}</td><td class="ia">${temLido ? li : '<span class="sub">aguardando leitura</span>'}</td></tr>`; };
+  const meds = (L.medicamentos || []).map(m => `${esc(m.nome || "")}${m.posologia ? `<div class="sub">${esc(m.posologia)}</div>` : ""}${m.quantidade_prescrita ? `<div class="sub">Prescrito: ${esc(m.quantidade_prescrita)}</div>` : ""}`).join("") || "—";
+  const vend = it.map(i => `${esc(i.produto)} · <b>${i.qtde} un.</b>${i.lista ? ` <span class="sub">(${esc(i.lista)})</span>` : ""}`).join("<br>");
+  const tipos = [...new Set(it.map(i => TIPOS[i.tipo_receituario] || i.tipo_receituario || "—"))].join(" / ");
+  const notifs = [...new Set(it.map(i => i.notificacao || "—"))].join(" / ");
+  const lotes = it.map(i => `${esc(i.lote || "—")} · ${i.qtde} un.`).join("<br>");
+  return `<div style="overflow-x:auto"><table class="cmpt">
+    <thead><tr><th></th><th>Campo</th><th>Lançado no SNGPC</th><th>Lido na receita (IA)</th></tr></thead><tbody>
+    ${lin("Tipo de receita", 2, esc(tipos), esc(L.tipo_receita || "—"))}
+    ${lin("Original ou cópia", 3, "—", esc(L.original_ou_copia || "—"))}
+    ${lin("Nº da notificação", 8, esc(notifs), esc(L.numero_notificacao || "—"))}
+    ${lin("Data da prescrição", 4, esc(dataBR(i0.data_prescricao) || "—"), esc(L.data_emissao ? dataBR(L.data_emissao) : "—"))}
+    ${lin("Paciente", 1, esc(i0.paciente || "—"), esc(L.paciente || "—"))}
+    ${lin("Prescritor", 7, `${esc(i0.prescritor || "—")}<div class="sub">${esc(i0.prescritor_conselho || "")} ${esc(i0.prescritor_registro || "")}/${esc(i0.prescritor_uf || "")}</div>`,
+          `${esc(L.prescritor || "—")}<div class="sub">${esc(L.conselho || "")} ${esc(L.registro_conselho || "")}/${esc(L.uf_conselho || "")}</div>`)}
+    ${lin("Assinatura e carimbo do médico", 9, "—", `Assinatura: ${sim(L.assinatura_medico)} · Carimbo: ${sim(L.carimbo_medico)}`)}
+    ${lin("Medicamento e posologia", 6, vend, meds)}
+    ${lin("Comprador", 10, `${esc(v.comprador_nome || "—")}<div class="sub">doc. ${esc(v.comprador_num_doc || "—")}</div>`, `${esc(L.comprador_nome || "—")}<div class="sub">doc. ${esc(L.comprador_documento || "—")}</div>`)}
+    ${lin("Carimbo do verso", 11, lotes, vs.presente === false ? "<b>Sem carimbo</b>" : `${esc(vs.medicamento || "—")}<div class="sub">Lote ${esc(vs.lote || "—")} · ${esc(vs.quantidade || "—")} · ${esc(vs.data || "—")} · assinatura: ${sim(vs.assinatura_dispensador)}</div>`)}
+    ${lin("Legibilidade", 12, "—", sim(L.legivel))}
+    </tbody></table></div>`;
+}
+function regrasHtml(regras) {
+  if (!regras.length) return "";
+  const cor = (r) => r.resultado === "INCORRETO" ? "var(--bad)" : r.resultado === "VERIFICAR" ? "var(--ver)" : "var(--ok)";
+  const sinal = (r) => r.resultado === "INCORRETO" ? "✕" : r.resultado === "VERIFICAR" ? "?" : "✓";
+  const ord = [...regras].sort((a, b) => (a.resultado === "OK") - (b.resultado === "OK") || a.numero - b.numero);
+  return `<details class="card" style="padding:10px" ${ord.some(r => r.resultado !== "OK") ? "open" : ""}><summary style="font-weight:700;cursor:pointer">Critérios conferidos (${ord.filter(r => r.resultado === "OK").length} de ${ord.length} certos)</summary><div class="crit" style="margin-top:8px">
+    ${ord.map(r => `<div style="display:flex;gap:8px"><b style="color:${cor(r)};width:14px">${sinal(r)}</b>
+      <div><b>${r.numero}. ${esc(r.nome)}</b>${r.mensagem ? `<div class="sub">${esc(r.mensagem)}</div>` : ""}</div></div>`).join("")}</div></details>`;
 }
 function alertaErro(e) { const d = $("#det"); d.insertAdjacentHTML("afterbegin", `<div class="msg" style="color:var(--bad)">${esc(e.message || e)}</div>`); }
 
